@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Mercedes-AMG GT3 MFD</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap');
+    :root {
+      --pitch-black: #000000;
+      --surface: #121315;
+      --telemetry-blue: #52adff;
+      --amg-green: #00ff41;
+      --crimson: #ff3e3e;
+    }
+    body {
+      font-family: 'JetBrains Mono', monospace;
+      background-color: var(--pitch-black);
+      color: white;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    ::-webkit-scrollbar { display: none; }
+    input::-webkit-outer-spin-button, input::-webkit-inner-spin-button {
+      -webkit-appearance: none; margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+    .neon-text { text-shadow: 0 0 5px var(--amg-green); }
+    .bg-surface { background-color: var(--surface); }
+    .text-green { color: var(--amg-green); }
+    .text-blue { color: var(--telemetry-blue); }
+    .text-red { color: var(--crimson); }
+    .bg-green { background-color: var(--amg-green); }
+    .bg-red { background-color: var(--crimson); }
+    .border-green { border-color: var(--amg-green); }
+    .border-surface { border-color: var(--surface); }
+    .border-red { border-color: var(--crimson); }
+    
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      background: transparent;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 24px;
+      width: 24px;
+      background: var(--amg-green);
+      cursor: pointer;
+      margin-top: -10px;
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 4px;
+      cursor: pointer;
+      background: #333;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen overflow-hidden">
+  <!-- GLOBAL HEADER -->
+  <header class="flex flex-col items-center py-4 border-b-2 border-surface shrink-0">
+    <svg width="100" height="100" viewBox="0 0 124 124" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M122.644 61.9992C122.644 95.518 95.5189 122.643 62.0002 122.643C28.4814 122.643 1.35645 95.518 1.35645 61.9992C1.35645 28.4805 28.4814 1.35547 62.0002 1.35547C95.5189 1.35547 122.644 28.4805 122.644 61.9992ZM62.0002 5.03672C30.4189 5.03672 5.0377 30.418 5.0377 61.9992C5.0377 93.5805 30.6127 118.962 62.0002 118.962C93.5814 118.962 118.963 93.3867 118.963 61.9992C118.963 30.418 93.5814 5.03672 62.0002 5.03672Z" fill="url(#paint0_linear_2483_1221)"/>
+<path d="M62.0001 5.03906C30.4188 5.03906 5.0376 30.4203 5.0376 62.0016C5.0376 93.5828 30.6126 118.964 62.0001 118.964C93.5814 118.964 118.963 93.3891 118.963 62.0016C118.963 30.4203 93.5814 5.03906 62.0001 5.03906ZM62.0001 115.283C32.5501 115.283 8.71885 91.4516 8.71885 62.0016C8.71885 32.5516 32.5501 8.72031 62.0001 8.72031C91.4501 8.72031 115.281 32.5516 115.281 62.0016C115.281 91.4516 91.4501 115.283 62.0001 115.283Z" fill="url(#paint1_linear_2483_1221)"/>
+<path opacity="0.4" d="M62 122.644C95.5187 122.644 122.644 95.5187 122.644 62C122.644 28.4813 95.5187 1.35625 62 1.35625C28.4813 1.35625 1.35625 28.4813 1.35625 62C1.35625 95.5187 28.4813 122.644 62 122.644ZM62 0C96.1 0 124 27.9 124 62C124 96.1 96.1 124 62 124C27.9 124 0 96.1 0 62C0 27.9 27.9 0 62 0Z" fill="url(#paint2_linear_2483_1221)"/>
+<path d="M4.2627 62.193C4.2627 30.418 30.0314 4.26172 62.0002 4.26172C93.9689 4.26172 119.738 30.2242 119.738 62.193C119.738 93.968 93.9689 119.737 62.0002 119.737C30.0314 119.737 4.2627 93.968 4.2627 62.193ZM22.2814 22.2805C12.0127 32.5492 5.61895 46.693 5.61895 62.193C5.61895 77.693 12.0127 91.8367 22.0877 101.912C32.3564 111.987 46.5002 118.38 62.0002 118.38C77.5002 118.38 91.6439 112.18 101.719 101.912C111.988 91.8367 118.188 77.693 118.188 62.193C118.188 46.693 111.794 32.5492 101.719 22.2805C91.6439 12.0117 77.5002 5.61797 62.0002 5.61797C46.5002 5.61797 32.3564 12.0117 22.2814 22.2805Z" fill="white"/>
+<path opacity="0.4" d="M61.9999 115.473C47.6624 115.473 34.2937 109.855 24.2187 99.7797C14.1437 89.7047 8.5249 76.3359 8.5249 61.9984C8.5249 47.6609 14.1437 34.2922 24.2187 24.2172C34.2937 14.1422 47.6624 8.52344 61.9999 8.52344C76.3374 8.52344 89.7061 14.1422 99.7811 24.2172C109.856 34.2922 115.475 47.6609 115.475 61.9984C115.475 76.3359 109.856 89.7047 99.7811 99.7797C89.7061 109.855 76.3374 115.473 61.9999 115.473ZM61.9999 113.923C75.7561 113.923 88.9311 108.498 98.6186 98.8109C108.5 88.9297 113.731 75.9484 113.731 62.1922C113.731 48.4359 108.306 35.2609 98.6186 25.5734C88.7374 15.6922 75.7561 10.4609 61.9999 10.4609C48.2437 10.4609 35.0687 15.8859 25.3812 25.5734C15.4999 35.0672 10.0749 48.2422 10.0749 61.9984C10.0749 75.7547 15.4999 88.9297 25.1874 98.6172C35.0687 108.498 48.2437 113.923 61.9999 113.923Z" fill="url(#paint3_linear_2483_1221)"/>
+<path d="M109.081 87.1891C108.112 86.4141 70.7186 56.7703 70.7186 56.7703L61.9998 6.97656C61.4186 7.17031 60.6436 7.75156 60.2561 8.52656L54.0561 56.9641L15.4998 86.6078C15.4998 86.6078 14.7248 87.5766 14.3373 88.1578C14.1436 88.5453 14.1436 89.1266 14.1436 89.7078L61.8061 70.1391L109.469 89.7078C109.856 88.7391 109.469 87.7703 109.081 87.1891Z" fill="white"/>
+<path d="M62.3875 63.5513L62 72.4638L105.787 90.0951C107.337 90.8701 108.5 90.4826 109.662 89.7076L62.9687 63.3576C62.775 63.1638 62.3875 63.3576 62.3875 63.5513Z" fill="#565F64"/>
+<path d="M62.3877 63.5513C62.3877 63.5513 64.9064 68.0076 67.8127 71.1076C71.8814 75.5638 77.3064 78.6638 77.3064 78.6638L105.788 90.0951C107.338 90.8701 108.5 90.4826 109.663 89.7076L62.9689 63.3576C62.7752 63.1638 62.3877 63.3576 62.3877 63.5513Z" fill="url(#paint4_linear_2483_1221)"/>
+<path d="M109.469 87.9609C109.469 87.7672 109.275 87.5734 109.081 87.1859L69.1687 57.9297L63.7437 61.4172C63.7437 61.4172 64.1312 61.6109 64.3249 61.4172C64.9062 61.2234 66.0687 61.0297 67.2312 61.4172C68.1999 61.8047 109.469 88.1547 109.469 87.9609C109.469 88.1547 109.469 88.1547 109.469 87.9609Z" fill="#A4AAAE" fill-opacity="0.6"/>
+<path d="M108.113 86.2195L70.9127 56.7695L69.1689 57.932L109.081 87.382C108.888 86.9945 108.5 86.607 108.113 86.2195Z" fill="#333E46"/>
+<path d="M62.9687 60.643L62.7749 60.8367C62.7749 60.8367 62.7749 61.2242 63.1624 61.0305C63.3562 60.8367 68.9749 57.9305 70.9124 56.768L64.1312 10.268C63.9374 8.52422 63.1624 7.74922 61.8062 7.16797L62.5812 61.0305L62.9687 60.643Z" fill="#565F64"/>
+<path d="M59.6749 10.268V12.7867L55.4124 55.6055C55.4124 56.1867 55.6062 56.768 56.1874 57.1555L58.7061 59.093L60.4499 11.818L60.6436 8.13672C60.0624 8.52422 59.8686 9.29922 59.6749 10.268ZM57.3499 59.868L55.0249 57.9305L15.6937 86.4117C15.6937 86.4117 14.5312 87.1867 14.3374 87.9617L15.6937 87.1867L56.9624 61.2242C57.7374 60.8367 57.9312 60.4492 57.3499 59.868Z" fill="#A4AAAE" fill-opacity="0.6"/>
+<path d="M61.4186 63.5513C61.4186 63.3576 61.2248 63.1638 61.0311 63.3576L14.1436 89.9014C15.3061 90.6764 16.4686 90.8701 18.0186 90.2888L61.806 72.6576L61.4186 63.5513Z" fill="#565F64"/>
+<path d="M62.7749 60.8359C62.7749 60.8359 62.7749 61.0297 62.9686 61.0297H63.1624C63.3561 60.8359 68.9749 57.9297 70.9124 56.7672L70.1374 51.1484L64.1311 10.2672C64.1311 9.49219 63.9374 8.91094 63.5499 8.52344C63.5499 8.52344 66.4561 47.6609 66.4561 51.9234C66.4561 57.5422 62.7749 60.8359 62.7749 60.8359Z" fill="url(#paint5_linear_2483_1221)"/>
+<path d="M61.4186 63.5513C61.4186 63.3576 61.2248 63.1638 61.0311 63.3576L14.1436 89.9014C15.3061 90.6764 16.4686 90.8701 18.0186 90.2888L61.806 72.6576L61.4186 63.5513Z" fill="url(#paint6_linear_2483_1221)" fill-opacity="0.8"/>
+<path opacity="0.8" d="M18.0189 90.0938L61.8064 72.4625L61.4189 63.9375C60.6439 66.2625 59.2877 68.7813 55.6064 70.7188C52.8939 72.2688 26.9314 85.0563 17.6314 89.5125C17.0502 89.9 16.2752 90.0937 15.8877 90.2875C16.6627 90.675 17.2439 90.4813 18.0189 90.0938Z" fill="url(#paint7_linear_2483_1221)"/>
+<path d="M62.9687 60.643L62.7749 60.8367C62.7749 60.8367 62.7749 61.2242 63.1624 61.0305C63.3562 60.8367 68.9749 57.9305 70.9124 56.768L64.1312 10.268C63.9374 8.52422 63.1624 7.74922 61.8062 7.16797L62.5812 61.0305L62.9687 60.643Z" fill="url(#paint8_linear_2483_1221)"/>
+<path d="M62.9687 60.643L62.7749 60.8367C62.7749 60.8367 62.7749 61.2242 63.1624 61.0305C63.3562 60.8367 68.9749 57.9305 70.9124 56.768L64.1312 10.268C63.9374 8.52422 63.1624 7.74922 61.8062 7.16797L62.5812 61.0305L62.9687 60.643Z" fill="url(#paint9_linear_2483_1221)"/>
+<path d="M9.88145 86.025C8.5252 82.925 0.775196 67.8125 9.3002 38.75H6.00645C4.2627 44.5625 2.90645 48.05 2.13145 53.2812C2.13145 53.2812 1.74395 55.2187 1.5502 57.35C1.35645 59.4812 1.35645 60.6437 1.35645 62C1.35645 73.625 4.2627 80.4062 4.2627 80.4062C7.3627 90.0937 12.7877 98.8125 20.1502 105.4C26.5439 111.019 36.4252 115.281 44.5627 116.831C43.2064 116.637 19.9564 106.756 9.88145 86.025Z" fill="url(#paint10_linear_2483_1221)"/>
+<path d="M62.775 63.1623H61.0312C61.225 63.1623 61.4188 63.1623 61.4188 63.356L61.8062 72.2685H62L62.3875 63.356C62.3875 63.1623 62.5813 62.9685 62.775 63.1623Z" fill="url(#paint11_linear_2483_1221)"/>
+<path d="M81.375 4.45703C101.719 12.207 120.9 33.5195 120.9 60.4508C120.9 93.0008 94.9375 119.545 62 119.545V122.645C94.9375 122.645 122.644 95.5195 122.644 62.0008C122.644 35.2633 105.594 12.7883 81.375 4.45703Z" fill="url(#paint12_linear_2483_1221)"/>
+<path d="M113.925 39.1391C100.362 7.94531 69.75 6.20156 68.0062 6.00781H67.8125C91.2562 10.2703 106.175 25.5766 111.406 41.6578V41.8516C113.731 48.0516 114.894 54.6391 115.088 61.8078C115.281 68.5891 113.731 76.1453 110.825 83.1203C110.631 84.0891 110.438 85.2516 110.244 85.2516H113.344C122.644 67.8141 118.575 50.1828 113.925 39.1391Z" fill="url(#paint13_linear_2483_1221)"/>
+<path d="M4.2627 62.193C4.2627 30.418 30.0314 4.26172 62.0002 4.26172C93.9689 4.26172 119.738 30.2242 119.738 62.193C119.738 93.968 93.9689 119.737 62.0002 119.737C30.0314 119.737 4.2627 93.968 4.2627 62.193ZM22.2814 22.2805C12.0127 32.5492 5.61895 46.693 5.61895 62.193C5.61895 77.693 12.0127 91.8367 22.0877 101.912C32.3564 111.987 46.5002 118.38 62.0002 118.38C77.5002 118.38 91.6439 112.18 101.719 101.912C111.988 91.8367 118.188 77.693 118.188 62.193C118.188 46.693 111.794 32.5492 101.719 22.2805C91.6439 12.0117 77.5002 5.61797 62.0002 5.61797C46.5002 5.61797 32.3564 12.0117 22.2814 22.2805Z" fill="#FBFBFB"/>
+<path d="M15.3062 86.7984L54.8312 58.3172C56.9624 59.4797 60.4499 61.0297 60.8374 61.0297C61.2249 61.2234 61.2249 60.8359 61.2249 60.8359L56.3812 56.7672C55.7999 56.3797 55.6062 55.7984 55.6062 55.2172L60.2562 8.52344C60.0624 8.71719 60.0624 9.10469 59.8687 9.29844C59.6749 9.68594 59.6749 9.87969 59.6749 10.2672L52.8937 56.9609L15.6937 86.2172C15.4999 86.4109 15.3062 86.6047 15.3062 86.7984Z" fill="#333F47"/>
+<defs>
+<linearGradient id="paint0_linear_2483_1221" x1="15.4963" y1="23.0516" x2="108.504" y2="100.947" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="0.1" stop-color="#CDD0D0"/>
+<stop offset="0.2" stop-color="#A5ACAF"/>
+<stop offset="0.3" stop-color="#98A0A4"/>
+<stop offset="0.4" stop-color="#828A8F"/>
+<stop offset="0.5" stop-color="#667075"/>
+<stop offset="0.6" stop-color="#535C63"/>
+<stop offset="0.7" stop-color="#475158"/>
+<stop offset="0.8" stop-color="#434D54"/>
+<stop offset="1" stop-color="#475157"/>
+</linearGradient>
+<linearGradient id="paint1_linear_2483_1221" x1="18.3502" y1="25.3034" x2="105.538" y2="98.5409" gradientUnits="userSpaceOnUse">
+<stop stop-color="#0B1F2A"/>
+<stop offset="0.2" stop-color="#333F47"/>
+<stop offset="0.5" stop-color="#81898D"/>
+<stop offset="0.7" stop-color="#B3B8B8"/>
+<stop offset="0.8" stop-color="#DEE0DD"/>
+<stop offset="1" stop-color="#FBFBFB"/>
+</linearGradient>
+<linearGradient id="paint2_linear_2483_1221" x1="83.1904" y1="120.247" x2="40.7592" y2="3.6115" gradientUnits="userSpaceOnUse">
+<stop stop-color="#E1E3E1"/>
+<stop offset="0.1" stop-color="#C1C5C4"/>
+<stop offset="0.3" stop-color="#9BA1A2"/>
+<stop offset="0.5" stop-color="#7D8487"/>
+<stop offset="0.7" stop-color="#687074" stop-opacity="0"/>
+<stop offset="0.8" stop-color="#5B6469" stop-opacity="0"/>
+<stop offset="1" stop-color="#576065" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="paint3_linear_2483_1221" x1="35.2643" y1="15.6941" x2="88.7355" y2="108.303" gradientUnits="userSpaceOnUse">
+<stop stop-color="#E1E3E1"/>
+<stop offset="0.1" stop-color="#C1C5C4"/>
+<stop offset="0.3" stop-color="#9BA1A2"/>
+<stop offset="0.5" stop-color="#7D8487"/>
+<stop offset="0.7" stop-color="#687074" stop-opacity="0"/>
+<stop offset="0.8" stop-color="#5B6469" stop-opacity="0"/>
+<stop offset="1" stop-color="#576065" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="paint4_linear_2483_1221" x1="86.1957" y1="76.3253" x2="82.9019" y2="81.7503" gradientUnits="userSpaceOnUse">
+<stop stop-color="#27343C"/>
+<stop offset="1" stop-color="#00111E" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="paint5_linear_2483_1221" x1="76.6861" y1="56.4029" x2="71.2611" y2="47.6842" gradientUnits="userSpaceOnUse">
+<stop offset="0.1" stop-color="#02131F"/>
+<stop offset="0.9" stop-color="#02131F" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="paint6_linear_2483_1221" x1="61.9649" y1="70.4023" x2="53.8274" y2="72.7273" gradientUnits="userSpaceOnUse">
+<stop offset="0.2" stop-color="#02131F"/>
+<stop offset="0.9" stop-color="#02131F" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="paint7_linear_2483_1221" x1="40.2828" y1="81.189" x2="39.1203" y2="78.2827" gradientUnits="userSpaceOnUse">
+<stop stop-color="#02131F"/>
+<stop offset="0.1" stop-color="#02131F"/>
+<stop offset="1" stop-color="#02131F" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="paint8_linear_2483_1221" x1="68.9788" y1="33.3513" x2="62.3913" y2="34.1263" gradientUnits="userSpaceOnUse">
+<stop offset="0.3" stop-color="#02131F"/>
+<stop offset="0.8" stop-color="#02131F" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="paint9_linear_2483_1221" x1="69.1842" y1="33.2409" x2="64.726" y2="33.8222" gradientUnits="userSpaceOnUse">
+<stop offset="0.4" stop-color="#27343C"/>
+<stop offset="1" stop-color="#3B474E" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="paint10_linear_2483_1221" x1="-0.697305" y1="63.6101" x2="53.3589" y2="94.8038" gradientUnits="userSpaceOnUse">
+<stop stop-color="#25323B" stop-opacity="0"/>
+<stop offset="0.1" stop-color="#27343C"/>
+</linearGradient>
+<linearGradient id="paint11_linear_2483_1221" x1="61.9031" y1="72.4623" x2="61.9031" y2="63.1623" gradientUnits="userSpaceOnUse">
+<stop offset="0.3" stop-color="#A5ABAF"/>
+<stop offset="1" stop-color="#A5ABAF" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="paint12_linear_2483_1221" x1="92.3219" y1="4.45703" x2="92.3219" y2="122.645" gradientUnits="userSpaceOnUse">
+<stop stop-color="#6B7378"/>
+<stop offset="0.2" stop-color="#333F47"/>
+<stop offset="0.5" stop-color="#27343C"/>
+<stop offset="0.8" stop-color="#333F47"/>
+<stop offset="1" stop-color="#434D54"/>
+</linearGradient>
+<linearGradient id="paint13_linear_2483_1221" x1="110.997" y1="15.6818" x2="84.8412" y2="54.0442" gradientUnits="userSpaceOnUse">
+<stop offset="0.7" stop-color="#49545B"/>
+<stop offset="0.8" stop-color="white" stop-opacity="0"/>
+</linearGradient>
+</defs>
+</svg>
+    <div class="text-xs text-gray-400 tracking-widest">MERCEDES-AMG GT3</div>
+    <div class="text-lg font-bold tracking-widest mt-1">MULTI FUNCTION DISPLAY</div>
+  </header>
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 overflow-hidden relative">
+    
+    <!-- SCREEN 1: MAIN DISPLAY -->
+    <div id="screen-MAIN" class="absolute inset-0 overflow-y-auto p-4 hidden flex-col space-y-6 pb-20">
+      <!-- Car Environment Selector -->
+      <div class="flex space-x-2" id="env-selector">
+        <button class="flex-1 py-4 border-2 border-green text-green font-bold bg-transparent" onclick="setEnv('ON TRACK')">ON TRACK</button>
+        <button class="flex-1 py-4 border-2 border-green text-green font-bold bg-transparent" onclick="setEnv('IN GARAGE')">IN GARAGE</button>
+        <button class="flex-1 py-4 border-2 border-green text-green font-bold bg-transparent" onclick="setEnv('IN PIT')">IN PIT</button>
+      </div>
+      <!-- Telemetry Grid Controls -->
+      <div class="grid grid-cols-3 gap-2">
+        <div class="flex flex-col">
+          <button class="py-6 bg-surface text-2xl font-bold active:bg-gray-800 rounded-t" onclick="adjTel('tc', 1)">+</button>
+          <div class="bg-surface my-[2px] py-6 flex flex-col items-center justify-center h-32">
+            <span class="text-xs text-gray-400">TC</span>
+            <span class="text-[10px] text-gray-600">0 - 8</span>
+            <span class="text-5xl text-blue font-bold mt-2" id="val-tc">0</span>
+          </div>
+          <button class="py-6 bg-surface text-2xl font-bold active:bg-gray-800 rounded-b" onclick="adjTel('tc', -1)">-</button>
+        </div>
+        <div class="flex flex-col">
+          <button class="py-6 bg-surface text-2xl font-bold active:bg-gray-800 rounded-t" onclick="adjTel('abs', 1)">+</button>
+          <div class="bg-surface my-[2px] py-6 flex flex-col items-center justify-center h-32">
+            <span class="text-xs text-gray-400">ABS</span>
+            <span class="text-[10px] text-gray-600">0 - 12</span>
+            <span class="text-5xl text-blue font-bold mt-2" id="val-abs">0</span>
+          </div>
+          <button class="py-6 bg-surface text-2xl font-bold active:bg-gray-800 rounded-b" onclick="adjTel('abs', -1)">-</button>
+        </div>
+        <div class="flex flex-col">
+          <button class="py-6 bg-surface text-2xl font-bold active:bg-gray-800 rounded-t" onclick="adjTel('brakeBias', 0.5)">+</button>
+          <div class="bg-surface my-[2px] py-6 flex flex-col items-center justify-center h-32">
+            <span class="text-xs text-gray-400">BRAKE BIAS</span>
+            <span class="text-[10px] text-gray-600">50 - 70%</span>
+            <span class="text-4xl text-blue font-bold mt-2"><span id="val-brakeBias">50.0</span>%</span>
+          </div>
+          <button class="py-6 bg-surface text-2xl font-bold active:bg-gray-800 rounded-b" onclick="adjTel('brakeBias', -0.5)">-</button>
+        </div>
+      </div>
+      <!-- ECU Engine Mapping -->
+      <div class="bg-surface p-4 rounded">
+        <div class="text-xs text-gray-400 mb-3 text-center tracking-widest">ECU ENGINE MAPPING</div>
+        <div class="flex space-x-2" id="ecu-selector">
+          <button class="flex-1 py-4 border-2 border-transparent bg-[#1e1f22]" onclick="setEcu(1)">MAP 1</button>
+          <button class="flex-1 py-4 border-2 border-transparent bg-[#1e1f22]" onclick="setEcu(2)">MAP 2</button>
+          <button class="flex-1 py-4 border-2 border-transparent bg-[#1e1f22]" onclick="setEcu(3)">MAP 3</button>
+        </div>
+      </div>
+    </div>
+    <!-- SCREEN 2: PIT STOP STRATEGY -->
+    <div id="screen-PIT" class="absolute inset-0 overflow-y-auto p-4 hidden flex-col space-y-4 pb-20">
+      <div class="bg-surface p-4 rounded flex flex-col space-y-6">
+        <label class="flex items-center space-x-4">
+          <input type="checkbox" id="pit-tires" class="w-8 h-8 accent-green shrink-0" onchange="syncPit()">
+          <div class="flex-1 flex flex-col">
+            <span class="text-lg">CHANGE TIRES</span>
+            <select id="pit-tires-sel" class="bg-black border border-gray-700 text-white p-2 mt-2 w-full text-sm" onchange="selectTireSet(this.value)">
+              <!-- Populated via JS -->
+            </select>
+          </div>
+        </label>
+        <div class="h-[1px] bg-gray-800 w-full"></div>
+        <label class="flex items-center space-x-4">
+          <input type="checkbox" id="pit-brakes" class="w-8 h-8 accent-green shrink-0" onchange="syncPit()">
+          <div class="flex-1 flex flex-col">
+            <span class="text-lg">CHANGE BRAKE PADS</span>
+            <select id="pit-brakes-sel" class="bg-black border border-gray-700 text-white p-2 mt-2 w-full text-sm" onchange="syncPit()">
+              <option value="PAD 1">PAD 1</option>
+              <option value="PAD 2">PAD 2</option>
+              <option value="PAD 3">PAD 3</option>
+            </select>
+          </div>
+        </label>
+        <div class="h-[1px] bg-gray-800 w-full"></div>
+        <label class="flex items-center space-x-4">
+          <input type="checkbox" id="pit-fuel" class="w-8 h-8 accent-green shrink-0" onchange="syncPit()">
+          <div class="flex-1 flex flex-col">
+            <div class="flex justify-between items-center">
+              <span class="text-lg">ADD FUEL</span>
+              <span class="text-xs text-gray-500">MAX 999 KCAL</span>
+            </div>
+            <input type="number" id="pit-fuel-val" class="bg-black border border-gray-700 text-white p-2 mt-2 w-full text-right text-lg" placeholder="0" oninput="syncPit()">
+          </div>
+        </label>
+        <div class="h-[1px] bg-gray-800 w-full"></div>
+        <label class="flex items-center space-x-4">
+          <input type="checkbox" id="pit-body" class="w-8 h-8 accent-green shrink-0" onchange="syncPit()">
+          <span class="text-lg flex-1">REPAIR BODYWORK</span>
+        </label>
+        <div class="h-[1px] bg-gray-800 w-full"></div>
+        <label class="flex items-center space-x-4">
+          <input type="checkbox" id="pit-susp" class="w-8 h-8 accent-green shrink-0" onchange="syncPit()">
+          <span class="text-lg flex-1">REPAIR SUSPENSION</span>
+        </label>
+      </div>
+      
+      <div class="bg-surface p-4 rounded mt-4">
+        <div class="text-xs text-gray-400 mb-2">KILOCALORIES BURNED</div>
+        <input type="number" id="stint-kcal" class="w-full bg-black border-2 border-gray-700 text-white p-4 text-3xl text-right placeholder-gray-700" placeholder="0 KCAL">
+      </div>
+      
+      <button class="w-full py-5 bg-green text-black font-bold text-2xl mt-4 rounded shadow-[0_0_15px_rgba(0,255,65,0.3)] active:scale-[0.98] transition-transform" onclick="logStint('normal')">LOG STINT</button>
+    </div>
+    <!-- SCREEN 3: GARAGE LIFECYCLE -->
+    <div id="screen-GARAGE" class="absolute inset-0 overflow-y-auto p-4 hidden flex-col space-y-6 pb-20">
+      
+      <!-- Component Status Panel -->
+      <div class="flex flex-col space-y-3" id="components-list">
+        <!-- Rendered via JS -->
+      </div>
+      
+      <!-- Available Tires Matrix -->
+      <div class="bg-surface p-4 rounded flex flex-col space-y-4">
+        <div class="grid grid-cols-2 gap-6">
+          <div id="tires-dry-list" class="flex flex-col space-y-2">
+            <div class="text-center border-b border-gray-700 pb-2 mb-2 text-sm text-gray-400 font-bold">DRY</div>
+            <!-- JS -->
+          </div>
+          <div id="tires-wet-list" class="flex flex-col space-y-2">
+            <div class="text-center border-b border-gray-700 pb-2 mb-2 text-sm text-gray-400 font-bold">WET</div>
+            <!-- JS -->
+          </div>
+        </div>
+      </div>
+      
+    </div>
+    <!-- SCREEN 4: VEHICLE SETUP SHEET -->
+    <div id="screen-SETUP" class="absolute inset-0 overflow-y-auto p-4 hidden flex-col space-y-4 pb-20">
+      
+      <!-- Configuration Modes -->
+      <div class="bg-surface p-4 rounded flex flex-col space-y-4">
+        <label class="flex items-center space-x-4">
+          <input type="radio" name="setup-mode" value="DRY SETUP" class="w-6 h-6 accent-green" onchange="setSetupMode(this.value)">
+          <span class="text-lg">DRY SETUP</span>
+        </label>
+        <label class="flex items-center space-x-4">
+          <input type="radio" name="setup-mode" value="WET SETUP" class="w-6 h-6 accent-green" onchange="setSetupMode(this.value)">
+          <span class="text-lg">WET SETUP</span>
+        </label>
+        <label class="flex items-center space-x-4">
+          <input type="radio" name="setup-mode" value="CUSTOM SETUP" class="w-6 h-6 accent-green" onchange="setSetupMode(this.value)">
+          <span class="text-lg">CUSTOM SETUP</span>
+        </label>
+      </div>
+      <!-- Dynamic Expansion Area -->
+      <div id="custom-setup-area" class="hidden flex-col space-y-6">
+        <!-- Rendered via JS -->
+      </div>
+      
+      <!-- Emergency Action Utility -->
+      <button class="w-full py-4 bg-transparent border-2 border-red text-red font-bold text-xl rounded mt-8" onclick="drainFuel()">DRAIN FUEL</button>
+    </div>
+  </main>
+  <!-- GLOBAL NAVIGATION (STICKY FOOTER) -->
+  <nav class="absolute bottom-0 w-full border-t border-surface bg-black z-40 flex">
+    <button id="nav-MAIN" class="flex-1 py-5 text-center text-xs font-bold text-gray-600 border-b-4 border-transparent transition-colors" onclick="switchTab('MAIN')">MAIN</button>
+    <button id="nav-PIT" class="flex-1 py-5 text-center text-xs font-bold text-gray-600 border-b-4 border-transparent transition-colors" onclick="switchTab('PIT')">PIT STOP</button>
+    <button id="nav-GARAGE" class="flex-1 py-5 text-center text-xs font-bold text-gray-600 border-b-4 border-transparent transition-colors" onclick="switchTab('GARAGE')">GARAGE</button>
+    <button id="nav-SETUP" class="flex-1 py-5 text-center text-xs font-bold text-gray-600 border-b-4 border-transparent transition-colors" onclick="switchTab('SETUP')">SETUP</button>
+  </nav>
+  <!-- CRITICAL FAILURE MODAL -->
+  <div id="critical-modal" class="fixed inset-0 bg-black/90 backdrop-blur-sm z-50 hidden flex-col items-center justify-center p-6 text-center border-4 border-red">
+    <div class="text-red animate-pulse">
+      <svg class="w-24 h-24 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      </svg>
+    </div>
+    <div class="text-4xl font-bold text-red mb-2 tracking-widest neon-text">CRITICAL FAILURE</div>
+    <div class="text-xl text-white mb-10 tracking-wider">PULL VEHICLE INTO PIT BOX</div>
+    
+    <div class="w-full max-w-sm">
+      <input type="number" id="crit-stint-kcal" class="w-full bg-[#111] border-2 border-red text-white p-4 text-3xl text-right mb-4 placeholder-gray-700 focus:outline-none focus:border-red" placeholder="0 KCAL">
+      <button class="w-full py-5 bg-red text-black font-extrabold text-lg tracking-wider active:scale-[0.98] transition-transform" onclick="logStint('critical')">LOG STINT AND PIT IMEDIATLY</button>
+    </div>
+  </div>
+  <script>
+    // -----------------------------------------
+    // STATE MANAGEMENT
+    // -----------------------------------------
+    const STORAGE_KEY = 'amg-mfd-state';
+    const defaultState = {
+      activeTab: 'MAIN',
+      environment: 'IN GARAGE',
+      telemetry: { tc: 4, abs: 6, brakeBias: 60.0 },
+      ecuMap: 1,
+      pitStrategy: {
+        changeTires: false, selectedTireSet: 'DRY 1',
+        changeBrakes: false, brakePadType: 'PAD 1',
+        addFuel: false, fuelAmount: 0,
+        repairBodywork: false, repairSuspension: false,
+      },
+      globalFuelPool: 999,
+      components: {
+        brakes: 100, suspension: 100, transmission: 100,
+        cooling: 100, turbo: 100, bodywork: 100, electronics: 100
+      },
+      tires: {
+        equipped: 'DRY 1',
+        sets: {
+          'DRY 1': 3.00, 'DRY 2': 3.00, 'DRY 3': 3.00, 'DRY 4': 3.00, 'DRY 5': 3.00, 'DRY 6': 3.00, 'DRY 7': 3.00,
+          'WET 1': 3.00, 'WET 2': 3.00, 'WET 3': 3.00, 'WET 4': 3.00, 'WET 5': 3.00
+        }
+      },
+      setupMode: 'DRY SETUP',
+      setup: {
+        pressFL: 26.5, pressFR: 26.5, pressRL: 26.5, pressRR: 26.5,
+        toeFL: 0.0, toeFR: 0.0, toeRL: 0.0, toeRR: 0.0,
+        camberF: -2.5, camberR: -2.0, casterF: 11.0,
+        arbF: 6, arbR: 6, brakePower: 90, brakeBias: 60.0, steerRatio: 14.0,
+        wheelRateF: 135000, wheelRateR: 120000, bumpstopRate: 1400, bumpstopRange: 20, preloadDiff: 100,
+        bump: 20, fastBump: 20, rebound: 20, fastRebound: 20,
+        rideHeightF: 60, rideHeightR: 75, splitter: 5.0, rearWing: 6, brakeDuctsF: 3, brakeDuctsR: 3
+      }
+    };
+    let state = JSON.parse(JSON.stringify(defaultState));
+    function loadState() {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        try {
+          state = JSON.parse(stored);
+        } catch(e) {}
+      }
+    }
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+    // -----------------------------------------
+    // SETUP CONFIGURATION METADATA
+    // -----------------------------------------
+    const setupConfig = [
+      { group: 'Tires', items: [
+        { id: 'pressFL', name: 'Pressure FL', min: 20.3, max: 35.0, step: 0.1, unit: 'psi' },
+        { id: 'pressFR', name: 'Pressure FR', min: 20.3, max: 35.0, step: 0.1, unit: 'psi' },
+        { id: 'pressRL', name: 'Pressure RL', min: 20.3, max: 35.0, step: 0.1, unit: 'psi' },
+        { id: 'pressRR', name: 'Pressure RR', min: 20.3, max: 35.0, step: 0.1, unit: 'psi' },
+        { id: 'toeFL', name: 'Toe FL', min: -0.4, max: 0.4, step: 0.01, unit: '°' },
+        { id: 'toeFR', name: 'Toe FR', min: -0.4, max: 0.4, step: 0.01, unit: '°' },
+        { id: 'toeRL', name: 'Toe RL', min: -0.4, max: 0.4, step: 0.01, unit: '°' },
+        { id: 'toeRR', name: 'Toe RR', min: -0.4, max: 0.4, step: 0.01, unit: '°' },
+        { id: 'camberF', name: 'Camber Front', min: -4.0, max: -1.5, step: 0.1, unit: '°' },
+        { id: 'camberR', name: 'Camber Rear', min: -3.5, max: -1.0, step: 0.1, unit: '°' },
+        { id: 'casterF', name: 'Camber Caster', min: 8.0, max: 14.1, step: 0.1, unit: '°' }
+      ]},
+      { group: 'Mechanical Grip', items: [
+        { id: 'arbF', name: 'Front ARB', min: 0, max: 12, step: 1, unit: '' },
+        { id: 'arbR', name: 'Rear ARB', min: 0, max: 12, step: 1, unit: '' },
+        { id: 'brakePower', name: 'Brake Power', min: 80, max: 100, step: 1, unit: '%' },
+        { id: 'brakeBias', name: 'Brake Bias', min: 50.0, max: 70.0, step: 0.5, unit: '%' },
+        { id: 'steerRatio', name: 'Steer Ratio', min: 11.0, max: 17.0, step: 0.1, unit: '' },
+        { id: 'wheelRateF', name: 'Wheel Rates F', min: 100000, max: 170000, step: 1000, unit: 'N/m' },
+        { id: 'wheelRateR', name: 'Wheel Rates R', min: 90000, max: 150000, step: 1000, unit: 'N/m' },
+        { id: 'bumpstopRate', name: 'Bumpstop Rates', min: 300, max: 2500, step: 10, unit: 'N' },
+        { id: 'bumpstopRange', name: 'Bumpstop Range', min: 0, max: 40, step: 1, unit: '' },
+        { id: 'preloadDiff', name: 'Preload Diff', min: 20, max: 300, step: 10, unit: 'Nm' }
+      ]},
+      { group: 'Dampers', items: [
+        { id: 'bump', name: 'Bump', min: 0, max: 40, step: 1, unit: '' },
+        { id: 'fastBump', name: 'Fast Bump', min: 0, max: 40, step: 1, unit: '' },
+        { id: 'rebound', name: 'Rebound', min: 0, max: 40, step: 1, unit: '' },
+        { id: 'fastRebound', name: 'Fast Rebound', min: 0, max: 40, step: 1, unit: '' }
+      ]},
+      { group: 'Aero', items: [
+        { id: 'rideHeightF', name: 'Front Ride Height', min: 50, max: 75, step: 1, unit: 'mm' },
+        { id: 'rideHeightR', name: 'Rear Ride Height', min: 65, max: 90, step: 1, unit: 'mm' },
+        { id: 'splitter', name: 'Splitter', min: 0.0, max: 15.0, step: 0.1, unit: 'mm' },
+        { id: 'rearWing', name: 'Rear Wing', min: 0, max: 12, step: 1, unit: '' },
+        { id: 'brakeDuctsF', name: 'Brake Ducts Front', min: 0, max: 6, step: 1, unit: '' },
+        { id: 'brakeDuctsR', name: 'Brake Ducts Rear', min: 0, max: 6, step: 1, unit: '' }
+      ]}
+    ];
+    // -----------------------------------------
+    // RENDER FUNCTIONS
+    // -----------------------------------------
+    function renderAll() {
+      renderTabs();
+      renderMain();
+      renderPit();
+      renderGarage();
+      renderSetup();
+      checkCritical();
+    }
+    function switchTab(tab) {
+      if ((tab === 'GARAGE' || tab === 'SETUP') && state.environment !== 'IN GARAGE') {
+        return; // Prevent switching
+      }
+      state.activeTab = tab;
+      saveState();
+      renderTabs();
+      checkCritical(); // Re-evaluate critical modal based on tab
+    }
+    function renderTabs() {
+      const lockGarageSetup = state.environment !== 'IN GARAGE';
+      ['MAIN', 'PIT', 'GARAGE', 'SETUP'].forEach(t => {
+        const btn = document.getElementById(`nav-${t}`);
+        const screen = document.getElementById(`screen-${t}`);
+        if (t === state.activeTab) {
+          btn.classList.add('text-white', 'border-green');
+          btn.classList.remove('text-gray-600', 'border-transparent');
+          screen.classList.remove('hidden');
+          screen.classList.add('flex');
+        } else {
+          btn.classList.remove('text-white', 'border-green');
+          btn.classList.add('text-gray-600', 'border-transparent');
+          screen.classList.add('hidden');
+          screen.classList.remove('flex');
+        }
+        if ((t === 'GARAGE' || t === 'SETUP') && lockGarageSetup) {
+           btn.classList.add('opacity-30', 'cursor-not-allowed');
+        } else {
+           btn.classList.remove('opacity-30', 'cursor-not-allowed');
+        }
+      });
+    }
+    function renderMain() {
+      // Env
+      const envBtns = document.getElementById('env-selector').children;
+      for (let btn of envBtns) {
+        if (btn.innerText === state.environment) {
+          btn.className = "flex-1 py-4 border-2 border-green bg-green text-black font-extrabold";
+        } else {
+          btn.className = "flex-1 py-4 border-2 border-green text-gray-500 font-bold bg-transparent opacity-50";
+        }
+      }
+      
+      // Telemetry
+      document.getElementById('val-tc').innerText = state.telemetry.tc;
+      document.getElementById('val-abs').innerText = state.telemetry.abs;
+      document.getElementById('val-brakeBias').innerText = state.telemetry.brakeBias.toFixed(1);
+      // ECU
+      const ecuBtns = document.getElementById('ecu-selector').children;
+      for (let i = 0; i < 3; i++) {
+        if (state.ecuMap === (i + 1)) {
+          ecuBtns[i].className = "flex-1 py-4 border-2 border-green bg-green text-black font-extrabold";
+        } else {
+          ecuBtns[i].className = "flex-1 py-4 border-2 border-transparent bg-[#1e1f22] text-gray-500";
+        }
+      }
+    }
+    function renderPit() {
+      // Populate Tires Dropdown once
+      const sel = document.getElementById('pit-tires-sel');
+      if (sel.children.length === 0) {
+        for(let i=1; i<=7; i++) {
+          let opt = document.createElement('option');
+          opt.value = `DRY ${i}`; opt.innerText = `DRY SET ${i}`;
+          sel.appendChild(opt);
+        }
+        for(let i=1; i<=5; i++) {
+          let opt = document.createElement('option');
+          opt.value = `WET ${i}`; opt.innerText = `WET SET ${i}`;
+          sel.appendChild(opt);
+        }
+      }
+      document.getElementById('pit-tires').checked = state.pitStrategy.changeTires;
+      document.getElementById('pit-tires-sel').value = state.pitStrategy.selectedTireSet;
+      document.getElementById('pit-brakes').checked = state.pitStrategy.changeBrakes;
+      document.getElementById('pit-brakes-sel').value = state.pitStrategy.brakePadType;
+      document.getElementById('pit-fuel').checked = state.pitStrategy.addFuel;
+      document.getElementById('pit-fuel-val').value = state.pitStrategy.fuelAmount || '';
+      document.getElementById('pit-body').checked = state.pitStrategy.repairBodywork;
+      document.getElementById('pit-susp').checked = state.pitStrategy.repairSuspension;
+    }
+    function getHealthColor(pct) {
+      if (pct >= 75) return 'bg-green';
+      if (pct >= 20) return 'bg-yellow-400';
+      return 'bg-red';
+    }
+    function getHealthText(pct) {
+      if (pct >= 90) return 'NEW';
+      if (pct >= 75) return 'FRESH';
+      if (pct >= 45) return 'USED';
+      if (pct >= 20) return 'WORN';
+      if (pct >= 10) return 'CRITICAL';
+      if (pct >= 1) return 'FAILING';
+      return 'BROKEN';
+    }
+    function renderGarage() {
+      const cl = document.getElementById('components-list');
+      cl.innerHTML = '';
+      const comps = ['BRAKES', 'SUSPENSION', 'TRANSMISSION', 'COOLING', 'TURBO', 'BODYWORK', 'ELECTRONICS'];
+      
+      comps.forEach(c => {
+        const key = c.toLowerCase();
+        let val = Math.round(state.components[key]);
+        let color = getHealthColor(val);
+        let text = getHealthText(val);
+        
+        let html = `
+          <div class="bg-surface p-4 rounded flex flex-col space-y-2">
+            <div class="flex justify-between items-center text-sm font-bold">
+              <span class="text-white tracking-wider">${c}</span>
+              <span class="${val < 20 ? 'text-red animate-pulse' : 'text-gray-400'}">${text} (${val}%)</span>
+            </div>
+            <div class="flex items-center space-x-4">
+              <div class="h-2 flex-1 bg-black rounded overflow-hidden">
+                <div class="h-full ${color} transition-all duration-500" style="width: ${val}%"></div>
+              </div>
+              <button class="px-4 py-1 text-xs border border-gray-600 text-gray-300 active:bg-gray-700" onclick="repairComponent('${key}')">CHANGE</button>
+            </div>
+          </div>
+        `;
+        cl.innerHTML += html;
+      });
+      // Tires Matrix
+      const renderTireRow = (setStr) => {
+        let depth = state.tires.sets[setStr];
+        let pct = Math.max(0, (depth - 1.5) / 1.5 * 100);
+        let isEquipped = state.tires.equipped === setStr;
+        let isDead = depth <= 1.5;
+        let depthTxt = isDead ? "X.XXmm" : depth.toFixed(2) + "mm";
+        let barColor = isDead ? "bg-black" : "bg-green";
+        return `
+          <div class="flex flex-col mb-3">
+            <div class="flex justify-between items-end mb-1 text-xs">
+              <div>
+                <span class="text-white">${setStr.replace(' ', ' SET ')}</span>
+                ${isEquipped ? '<span class="text-green ml-1 font-bold">(EQUIPPED)</span>' : ''}
+              </div>
+              <span class="text-gray-400">${depthTxt}</span>
+            </div>
+            <div class="h-1 w-full bg-black">
+              <div class="h-full ${barColor}" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      };
+      document.getElementById('tires-dry-list').innerHTML = '<div class="text-center border-b border-gray-700 pb-2 mb-3 text-sm text-gray-400 font-bold tracking-widest">DRY</div>';
+      document.getElementById('tires-wet-list').innerHTML = '<div class="text-center border-b border-gray-700 pb-2 mb-3 text-sm text-gray-400 font-bold tracking-widest">WET</div>';
+      for(let i=1; i<=7; i++) document.getElementById('tires-dry-list').innerHTML += renderTireRow(`DRY ${i}`);
+      for(let i=1; i<=5; i++) document.getElementById('tires-wet-list').innerHTML += renderTireRow(`WET ${i}`);
+    }
+    function renderSetup() {
+      // Radios
+      document.querySelectorAll('input[name="setup-mode"]').forEach(r => {
+        r.checked = (r.value === state.setupMode);
+      });
+      const area = document.getElementById('custom-setup-area');
+      if (state.setupMode === 'CUSTOM SETUP') {
+        area.classList.remove('hidden');
+        area.classList.add('flex');
+        
+        area.innerHTML = '';
+        setupConfig.forEach(group => {
+          let gHtml = `<div class="bg-surface p-4 rounded flex flex-col space-y-4">
+            <div class="text-center text-gray-500 text-xs font-bold border-b border-gray-800 pb-2 tracking-widest">${group.group.toUpperCase()}</div>`;
+          
+          group.items.forEach(item => {
+            let val = state.setup[item.id];
+            gHtml += `
+              <div class="flex flex-col space-y-2">
+                <div class="flex justify-between text-xs">
+                  <span class="text-gray-300">${item.name.toUpperCase()}</span>
+                  <span class="text-blue font-bold">${val.toFixed(item.step % 1 !== 0 ? 2 : 0)} ${item.unit}</span>
+                </div>
+                <input type="range" min="${item.min}" max="${item.max}" step="${item.step}" value="${val}" 
+                  oninput="updateSetup('${item.id}', this.value)">
+                <div class="flex justify-between text-[9px] text-gray-600">
+                  <span>${item.min}</span>
+                  <span>${item.max}</span>
+                </div>
+              </div>
+            `;
+          });
+          gHtml += `</div>`;
+          area.innerHTML += gHtml;
+        });
+      } else {
+        area.classList.add('hidden');
+        area.classList.remove('flex');
+      }
+    }
+    // -----------------------------------------
+    // EVENT HANDLERS & LOGIC
+    // -----------------------------------------
+    function setEnv(env) {
+      state.environment = env;
+      if (env !== 'IN GARAGE' && (state.activeTab === 'GARAGE' || state.activeTab === 'SETUP')) {
+        state.activeTab = 'MAIN';
+      }
+      saveState();
+      renderMain();
+      renderTabs();
+    }
+    function adjTel(key, delta) {
+      let val = state.telemetry[key] + delta;
+      if (key === 'tc') val = Math.max(0, Math.min(8, val));
+      if (key === 'abs') val = Math.max(0, Math.min(12, val));
+      if (key === 'brakeBias') {
+        val = Math.max(50.0, Math.min(70.0, val));
+        state.setup.brakeBias = val; // Sync with setup
+      }
+      state.telemetry[key] = val;
+      saveState();
+      renderMain();
+      if(key === 'brakeBias') renderSetup();
+    }
+    function setEcu(map) {
+      state.ecuMap = map;
+      saveState();
+      renderMain();
+    }
+    function syncPit() {
+      state.pitStrategy.changeTires = document.getElementById('pit-tires').checked;
+      state.pitStrategy.changeBrakes = document.getElementById('pit-brakes').checked;
+      state.pitStrategy.brakePadType = document.getElementById('pit-brakes-sel').value;
+      state.pitStrategy.addFuel = document.getElementById('pit-fuel').checked;
+      state.pitStrategy.fuelAmount = parseFloat(document.getElementById('pit-fuel-val').value) || 0;
+      state.pitStrategy.repairBodywork = document.getElementById('pit-body').checked;
+      state.pitStrategy.repairSuspension = document.getElementById('pit-susp').checked;
+      saveState();
+    }
+    function selectTireSet(set) {
+      state.tires.equipped = set;
+      state.pitStrategy.selectedTireSet = set;
+      saveState();
+      renderGarage(); // Update (EQUIPPED) tag immediately
+    }
+    function repairComponent(comp) {
+      state.components[comp] = 100;
+      saveState();
+      renderGarage();
+      checkCritical();
+    }
+    function setSetupMode(mode) {
+      state.setupMode = mode;
+      saveState();
+      renderSetup();
+    }
+    function updateSetup(key, val) {
+      let parsed = parseFloat(val);
+      state.setup[key] = parsed;
+      if (key === 'brakeBias') state.telemetry.brakeBias = parsed; // Sync
+      saveState();
+      renderSetup();
+      if (key === 'brakeBias') renderMain();
+    }
+    function drainFuel() {
+      state.globalFuelPool = 0;
+      saveState();
+      alert("FUEL DRAINED COMPLETELY");
+    }
+    function checkCritical() {
+      const isBroken = state.components.brakes <= 0 || state.components.suspension <= 0;
+      const modal = document.getElementById('critical-modal');
+      
+      // Modal only active if broken AND we are not trying to fix it in PIT or GARAGE
+      if (isBroken && (state.activeTab === 'MAIN' || state.activeTab === 'SETUP')) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+    // -----------------------------------------
+    // MATH ENGINE LOGIC
+    // -----------------------------------------
+    function logStint(source = 'normal') {
+      let kcal = 0;
+      if (source === 'normal') {
+        kcal = parseFloat(document.getElementById('stint-kcal').value) || 0;
+      } else {
+        kcal = parseFloat(document.getElementById('crit-stint-kcal').value) || 0;
+      }
+      
+      // 1. Calculate Base Wear Factor (W)
+      let W = kcal * 0.001;
+      // 2. Deduct Fuel State
+      if (state.pitStrategy.addFuel) {
+        state.globalFuelPool = Math.min(999, state.globalFuelPool + state.pitStrategy.fuelAmount);
+      }
+      state.globalFuelPool = Math.max(0, state.globalFuelPool - kcal);
+      // 3. Consumable Component Wear
+      let brakeDuctMod = (state.setup.brakeDuctsF < 3 || state.setup.brakeDuctsR < 3) ? 1.4 : 1.0;
+      let brakesWear = W * 1.5 * brakeDuctMod;
+      
+      let alignMod = 1.0;
+      if (state.setup.camberF === -4.0 || state.setup.camberF === -1.5 ||
+          state.setup.camberR === -3.5 || state.setup.camberR === -1.0 ||
+          state.setup.pressFL < 26.0 || state.setup.pressFL > 27.0 ||
+          state.setup.pressFR < 26.0 || state.setup.pressFR > 27.0 ||
+          state.setup.pressRL < 26.0 || state.setup.pressRL > 27.0 ||
+          state.setup.pressRR < 26.0 || state.setup.pressRR > 27.0) {
+        alignMod = 1.4;
+      }
+      let treadWear = W * 0.015 * alignMod;
+      // 4. Structural Mechanical Assembly Wear
+      let ecuMod = state.ecuMap === 1 ? 1.4 : (state.ecuMap === 2 ? 1.2 : 1.0);
+      let powertrainWear = W * 0.12 * ecuMod;
+      let suspMod = (state.setup.wheelRateF > 140000 || state.setup.wheelRateR > 140000) ? 1.3 : 1.0;
+      let suspWear = W * 0.25 * suspMod;
+      let transMod = (state.setup.preloadDiff > 150) ? 1.3 : 1.0;
+      let transWear = W * 0.15 * transMod;
+      let bodyWear = W * 0.05 + (state.environment === 'ON TRACK' ? 0.5 : 0);
+      // Apply equations
+      state.components.brakes = Math.max(0, state.components.brakes - brakesWear);
+      state.tires.sets[state.tires.equipped] = Math.max(1.5, state.tires.sets[state.tires.equipped] - treadWear);
+      
+      state.components.turbo = Math.max(0, state.components.turbo - powertrainWear);
+      state.components.cooling = Math.max(0, state.components.cooling - powertrainWear);
+      state.components.electronics = Math.max(0, state.components.electronics - powertrainWear);
+      
+      state.components.suspension = Math.max(0, state.components.suspension - suspWear);
+      state.components.transmission = Math.max(0, state.components.transmission - transWear);
+      state.components.bodywork = Math.max(0, state.components.bodywork - bodyWear);
+      // 5. Pit Intervention Processing
+      if (state.pitStrategy.changeTires) {
+        state.tires.sets[state.tires.equipped] = 3.00;
+      }
+      if (state.pitStrategy.changeBrakes) state.components.brakes = 100;
+      if (state.pitStrategy.repairBodywork) state.components.bodywork = 100;
+      if (state.pitStrategy.repairSuspension) state.components.suspension = 100;
+      // Reset pit boxes & inputs
+      state.pitStrategy.changeTires = false;
+      state.pitStrategy.changeBrakes = false;
+      state.pitStrategy.addFuel = false;
+      state.pitStrategy.repairBodywork = false;
+      state.pitStrategy.repairSuspension = false;
+      state.pitStrategy.fuelAmount = 0;
+      
+      document.getElementById('stint-kcal').value = '';
+      document.getElementById('crit-stint-kcal').value = '';
+      saveState();
+      if (source === 'critical') {
+        switchTab('PIT');
+      } else {
+        renderAll();
+      }
+    }
+    // BOOT
+    init();
+    function init() {
+      loadState();
+      renderAll();
+    }
+  </script>
+</body>
+</html>
